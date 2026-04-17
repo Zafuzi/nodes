@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>TLSD Test Page</title>
+    </head>
+    <body>
+        
+        <h1>TLSD Test Page</h1>
+
+        <h2>
+            <script>
+                document.write( Date() );
+            </script>
+        <h2>
+
+        <h3 id=connect_status>...</h3>
+
+        <div id="drop_zone">
+            <h4>🎯 Drop files here to upload</h4>
+        </div>
+
+        <script src="/rpc/rpc.js"></script>
+
+        <script>
+
+            // RPC is used to send msgs to the back end.
+            // If you call RPC() directly, it will decide whether or not to use
+            // Websocket or REST based on the size of the JSON encoded msg.
+            // Otherwise, you can explicitly choose the transport by using
+            // RPC.POST() or RPC.WS().
+            RPC.connect( function( evt ) {
+                // RPC is ready to be used (websocket is connected)
+                RPC( { action: "hello" }, response => {
+                    document.getElementById( "connect_status" ).innerText = response.message;
+                } );
+            } );
+
+            // Drag/drop upload
+            const dropZone = document.getElementById( "drop_zone" );
+            dropZone.addEventListener( 'dragover', ( e ) => e.preventDefault() );
+            dropZone.addEventListener( 'drop', function( e ) {
+                e.preventDefault();
+                const file = e.dataTransfer.files[ 0 ];
+                const xhr = new XMLHttpRequest();
+                const uploadURL = '/';
+                xhr.open( 'PUT', uploadURL, true );
+                xhr.setRequestHeader( 'Content-Type', file.type || 'application/octet-stream' );
+                xhr.setRequestHeader( 'X-Filename', file.name );
+                xhr.onload = () => {
+                    if( xhr.status === 200 ) {
+                        let result = JSON.parse( xhr.responseText );
+                        alert( "Successfully uploaded file. Hash=" + result.hash );
+                    } else {
+                        alert( "Upload failed with status: " + xhr.status );
+                    }
+                };
+
+                xhr.onerror = () => {
+                    alert( "Upload failed" );
+                };
+
+                xhr.send( file );
+            } );
+
+        </script>
+
+    </body>
+</html>
